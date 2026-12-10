@@ -95,7 +95,15 @@ def eto_rate(site, o, d, h_mid, t1, prev_ratio):
 
 
 # ------------------------------------------------------------ データ取得 ----
-def fetch(path, params, key, retries=3):
+_last_call = [0.0]
+MIN_GAP = 2.2  # API の回数制限（1分30回）を超えないよう、問い合わせの間隔をあける
+
+
+def fetch(path, params, key, retries=4):
+    gap = time.time() - _last_call[0]
+    if gap < MIN_GAP:
+        time.sleep(MIN_GAP - gap)
+    _last_call[0] = time.time()
     q = dict(params, format="json", units="m", numericPrecision="decimal", apiKey=key)
     url = f"{API}/{path}?{urllib.parse.urlencode(q)}"
     for i in range(retries):
@@ -109,6 +117,8 @@ def fetch(path, params, key, retries=3):
                 raise RuntimeError("APIキーが無効です（HTTP %d）" % e.code)
             if e.code == 204:
                 return {"observations": []}
+            if e.code == 429:  # 回数制限にかかったら1分待つ
+                time.sleep(60)
             err = e
         except Exception as e:  # ネットワーク断など
             err = e
@@ -306,7 +316,7 @@ body{margin:0;font:16px/1.55 "Yu Gothic UI","Meiryo","Hiragino Sans",sans-serif;
 .nav a{color:var(--turf);font-weight:700;text-decoration:none;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
 .nav a.off{visibility:hidden}
 .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px;font-size:15px;color:var(--mut)}.top a{color:var(--turf);font-weight:700}
-h1{font-size:26px;margin:0;line-height:1.2}
+h1{font-size:26px;margin:0;line-height:1.25;text-align:center;flex:1 1 280px}h1 small{display:block;font-size:17px;font-weight:400;color:var(--mut)}
 .hero{background:var(--turf);color:#fff;border-radius:16px;padding:22px 26px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr);gap:20px;align-items:center}
 .lab{font-size:15px;opacity:.85}.big{font-size:clamp(56px,8vw,88px);font-weight:700;line-height:1.05;white-space:nowrap}
 .big small{font-size:.35em;font-weight:400}
@@ -439,7 +449,6 @@ for(const x of H){if(!x)continue;const r=t.insertRow();for(const [,fn] of cols)r
 def write_html(out, site, day, rows, hrs, daily, today):
     """日本語のグラフページ。今日の分は 蒸発散量.html、各日は 日別/YYYY-MM-DD.html"""
     import html as H
-    st = H.escape(site["station"])
     last = rows[-1]
     data = {"hours": [None if x is None else {k: (round(v, 4) if isinstance(v, float) else v)
                                               for k, v in x.items() if k != "last"} for x in hrs]}
@@ -451,7 +460,7 @@ def write_html(out, site, day, rows, hrs, daily, today):
     next_d = days[i + 1] if i + 1 < len(days) else (today.isoformat() if day < today else None)
     asof = (last["time"].strftime("%H:%M") + " 時点") if day == today else "確定"
     kc = site["kc"]
-    etc = f"作物係数 {kc} を掛けた ETc：<b>{last['cum'] * kc:.2f} mm</b>" if kc != 1 else "芝などの基準となる草地の値です"
+    etc = f"作物係数 {kc} を掛けた ETc：<b>{last['cum'] * kc:.2f} mm</b>" if kc != 1 else ""
 
     def page(prefix_day, prefix_top, refresh):
         def link(d):
@@ -476,12 +485,12 @@ def write_html(out, site, day, rows, hrs, daily, today):
                          + trs + '</table></div></div>')
         rep = {
             "__REFRESH__": '<meta http-equiv="refresh" content="300">' if refresh else "",
-            "__TITLE__": f"気象と蒸発散量 {day.month}/{day.day}",
-            "__H1__": f"{day.year}年{day.month}月{day.day}日（{'月火水木金土日'[day.weekday()]}）の気象と蒸発散量",
+            "__TITLE__": f"{site.get('name') or site['station']} {day.month}/{day.day}".replace("<", "").replace("&", "＆"),
+            "__H1__": H.escape(site.get("name") or site["station"]) + f"<small>{day.year}年{day.month}月{day.day}日（{'月火水木金土日'[day.weekday()]}）</small>",
             "__PREV__": pv, "__PREVC__": pc, "__NEXT__": nx, "__NEXTC__": nc,
             "__ASOF__": asof, "__ETTOT__": f"{last['cum']:.2f}", "__ETC__": etc, "__DAYS__": days_html,
-            "__STATION__": st,
-            "__TOP__": ('<div class="top"><span>' + H.escape(site.get("name") or site["station"]) + '（' + st + '）</span>'
+            "__STATION__": H.escape(site.get("name") or site["station"]),
+            "__TOP__": ('<div class="top"><span>' + '</span>'
                         + (f'<a href="{prefix_top}{site["index_rel"]}">← 全拠点の一覧</a>' if site.get("index_rel") else "") + '</div>'), "__UPDATED__": "更新 " + now_local(site).strftime("%m/%d %H:%M"),
             "__DATA__": json.dumps(data),
         }
@@ -608,9 +617,9 @@ def write_index(out, sites):
         st = H.escape(s["station"])
         name = H.escape(s.get("name") or s["station"])
         if not sm:
-            trs += f'<tr><td><b>{name}</b><br><small>{st}</small></td><td colspan="6" class="mut">データを取得できていません</td></tr>'
+            trs += f'<tr><td><b>{name}</b></td><td colspan="6" class="mut">データを取得できていません</td></tr>'
             continue
-        trs += (f'<tr><td><a href="{st}/蒸発散量.html"><b>{name}</b></a><br><small>{st}</small></td>'
+        trs += (f'<tr><td><a href="{st}/蒸発散量.html"><b>{name}</b></a></td>'
                 f'<td class="b"><div style="width:{sm["et"] / mx * 100:.1f}%"></div></td>'
                 f'<td class="n big">{sm["et"]:.2f} mm</td><td class="n">{f(sm["tmax"], 1)} / {f(sm["tmin"], 1)} °C</td>'
                 f'<td class="n">{f(sm["rain"], 1)} mm</td><td class="n">{f(sm["gust"], 1)} m/s</td><td class="n">{sm["asof"]}</td></tr>')
@@ -720,7 +729,6 @@ def main():
                     if out_ready(st["out"]):
                         run_once(st, a.key, st["out"], st["state"])
                         ok += 1
-                        time.sleep(2 if len(sites) > 1 else 0)  # APIの回数制限（1分30回）に配慮
                 except RuntimeError as e:
                     logging.error("%s %s", st["station"], e)
                     if "APIキー" in str(e):

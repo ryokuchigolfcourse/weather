@@ -1,5 +1,16 @@
 {
-  "stations": ["ISANNO8"],
+  "stations": [
+    {"station": "IIWAKI5",  "name": "ヘレナ国際カントリー倶楽部"},
+    {"station": "IYUBAR2",  "name": "ユニ東武ゴルフクラブ"},
+    {"station": "IAOMOR17", "name": "青森カントリー倶楽部"},
+    {"station": "IHIROS10", "name": "津軽カントリークラブ"},
+    {"station": "IKAMIK14", "name": "十和田国際カントリークラブ"},
+    {"station": "ISANNO8",  "name": "八戸カントリークラブ"},
+    {"station": "IITO5",    "name": "サザンクロスカントリークラブ"},
+    {"station": "IFUJI6",   "name": "大富士ゴルフクラブ"},
+    {"station": "ITONED4",  "name": "水上高原ゴルフコース"},
+    {"station": "IKATO3",   "name": "レークスワンカントリー俱楽部"}
+  ],
   "kc": 1.0,
   "wind_height": 2.0
 }
