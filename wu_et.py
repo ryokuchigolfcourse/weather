@@ -491,7 +491,7 @@ def write_html(out, site, day, rows, hrs, daily, today):
             "__ASOF__": asof, "__ETTOT__": f"{last['cum']:.2f}", "__ETC__": etc, "__DAYS__": days_html,
             "__STATION__": H.escape(site.get("name") or site["station"]),
             "__TOP__": ('<div class="top"><span>' + '</span>'
-                        + (f'<a href="{prefix_top}{site["index_rel"]}">← 全拠点の一覧</a>' if site.get("index_rel") else "") + '</div>'), "__UPDATED__": "更新 " + now_local(site).strftime("%m/%d %H:%M"),
+                        + (f'<a href="{prefix_top}{site["index_rel"]}">← 気象データの一覧</a>' if site.get("index_rel") else "") + '</div>'), "__UPDATED__": "更新 " + now_local(site).strftime("%m/%d %H:%M"),
             "__DATA__": json.dumps(data),
         }
         s = PAGE
@@ -641,7 +641,7 @@ h2{{font-size:18px;margin:0 0 8px}}table{{border-collapse:collapse;width:100%}}
 th,td{{padding:8px;border-bottom:1px solid #e4e6dc;text-align:left;white-space:nowrap}}th{{color:#5b675e;font-weight:400;font-size:14px}}
 .mut{{color:#5b675e}}ul{{margin:6px 0 0;padding-left:1.3em}}
 </style></head><body><div class="wrap">
-<div class="top">{'<a href="../一覧.html">← 全拠点の一覧</a>' if site.get("index_rel") else ""}</div>
+<div class="top">{'<a href="../一覧.html">← 気象データの一覧</a>' if site.get("index_rel") else ""}</div>
 <h1>{name}</h1><div class="date">{now.year}年{now.month}月{now.day}日（{'月火水木金土日'[now.weekday()]}）</div>
 <div class="warn"><b>{status}</b>
 今日の蒸発散量は計算できません。観測所から気温・湿度・風・日射が届くと、次の更新から自動でグラフが表示されます。
@@ -681,7 +681,7 @@ def write_index(out, sites):
                 f'<td class="n">{f(sm["rain"], 1)} mm</td><td class="n">{f(sm["gust"], 1)} m/s</td><td class="n">{sm["asof"]}</td></tr>')
     today = now_local(sites[0])
     page = f"""<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta http-equiv="refresh" content="300">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>全拠点の蒸発散量</title><style>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>気象データ</title><style>
 body{{margin:0;font:16px/1.55 "Yu Gothic UI","Meiryo",sans-serif;background:#f4f5ef;color:#17221a}}
 .wrap{{max-width:1100px;margin:0 auto;padding:24px max(3vw,14px)}}h1{{font-size:28px;margin:0 0 4px}}
 .card{{background:#fff;border:1px solid #dfe2d6;border-radius:12px;padding:8px 16px;margin-top:16px;overflow-x:auto}}
@@ -689,7 +689,7 @@ table{{border-collapse:collapse;width:100%}}th,td{{padding:10px 8px;border-botto
 th{{color:#5b675e;font-weight:400;font-size:14px}}td.n{{text-align:right}}td.big{{font-size:22px;font-weight:700}}
 td.b{{width:30%;min-width:120px}}td.b div{{height:16px;background:#2c6a3c;border-radius:3px}}
 a{{color:#1f4d2b}}small,.mut{{color:#5b675e}}
-</style></head><body><div class="wrap"><h1>全拠点の蒸発散量</h1>
+</style></head><body><div class="wrap"><h1>気象データ</h1>
 <div class="mut">{today.year}年{today.month}月{today.day}日　拠点名を押すと、その拠点のグラフが開きます</div>
 <div class="card"><table><tr><th>拠点</th><th>今日の蒸発散量</th><th></th><th>最高 / 最低</th><th>降水量</th><th>最大瞬間風速</th><th>観測時刻</th></tr>
 {trs}</table></div><div class="mut" style="font-size:13px;margin-top:12px">基準蒸発散量 ETo（FAO-56）・ 更新 {today.strftime("%m/%d %H:%M")}</div></div></body></html>"""
@@ -801,8 +801,8 @@ def main():
                     dest = "一覧.html" if multi else "蒸発散量.html"
                     with open(os.path.join(a.out, "index.html"), "w", encoding="utf-8") as fh:
                         fh.write('<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8">'
-                                 f'<meta http-equiv="refresh" content="0; url={dest}"><title>気象と蒸発散量</title></head>'
-                                 f'<body><a href="{dest}">気象と蒸発散量のページへ</a></body></html>')
+                                 f'<meta http-equiv="refresh" content="0; url={dest}"><title>気象データ</title></head>'
+                                 f'<body><a href="{dest}">気象データのページへ</a></body></html>')
                 except OSError:
                     logging.exception("index.html の作成に失敗")
         if a.once:
