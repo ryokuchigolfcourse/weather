@@ -559,8 +559,10 @@ def station_info(site, key):
 
 
 def run_once(site, key, out, state):
+    site["status"] = "観測所に接続できません"
     if site.get("elev") is None or not site.get("name"):
         station_info(site, key)
+    site["status"] = "気温・風・日射などの観測が届いていません"
     now = now_local(site)
     today = now.date()
     # 起動直後は、過去7日のうち「確定」になっていない日を履歴APIで埋める
@@ -605,6 +607,56 @@ def run_once(site, key, out, state):
                            "gust": max(v("gust")) if v("gust") else None}
 
 
+def write_nodata_page(site):
+    """今日のデータが取れない拠点の詳細ページ（理由と過去の記録へのリンク）"""
+    import html as H
+    out = site["out"]
+    os.makedirs(out, exist_ok=True)
+    now = now_local(site)
+    name = H.escape(site.get("name") or site["station"])
+    status = H.escape(site.get("status") or "データを取得できていません")
+    path = os.path.join(out, f"{site['station']}_daily.csv")
+    past = []
+    if os.path.exists(path):
+        with open(path, newline="", encoding="utf-8-sig") as f:
+            past = [r for r in csv.DictReader(f) if r.get("ETo_mm")
+                    and os.path.exists(os.path.join(out, "日別", r["日付"] + ".html"))][-14:]
+    rows = "".join(
+        f'<tr><td><a href="日別/{H.escape(d["日付"])}.html">{H.escape(d["日付"][5:].replace("-", "/"))}</a></td>'
+        f'<td>{float(d["ETo_mm"]):.2f} mm</td><td>{H.escape(d.get("最高気温_C") or "–")} / {H.escape(d.get("最低気温_C") or "–")} °C</td>'
+        f'<td>{H.escape(d.get("降水量_mm") or "–")} mm</td></tr>' for d in reversed(past))
+    hist = (f'<div class="card"><h2>記録が残っている日</h2><table><tr><th>日付</th><th>蒸発散量</th><th>最高 / 最低</th><th>降水量</th></tr>{rows}</table></div>'
+            if rows else '<div class="card"><h2>記録が残っている日</h2><p class="mut">まだありません。観測が戻ると、その日から記録されます。</p></div>')
+    wu = "https://www.wunderground.com/dashboard/pws/" + urllib.parse.quote(site["station"])
+    page = f"""<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta http-equiv="refresh" content="300">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>{name}</title><style>
+body{{margin:0;font:16px/1.6 "Yu Gothic UI","Meiryo","Hiragino Sans",sans-serif;background:#f4f5ef;color:#17221a}}
+.wrap{{max-width:900px;margin:0 auto;padding:20px max(3vw,14px) 40px}}
+.top{{display:flex;justify-content:flex-end;font-size:15px}}a{{color:#1f4d2b;font-weight:700}}
+h1{{font-size:26px;margin:8px 0 2px;text-align:center}}.date{{text-align:center;color:#5b675e;font-size:17px}}
+.warn{{background:#fff4e5;border:1px solid #f0c98a;border-radius:16px;padding:22px 26px;margin-top:16px}}
+.warn b{{display:block;font-size:22px;margin-bottom:6px}}
+.card{{background:#fff;border:1px solid #dfe2d6;border-radius:12px;padding:14px 18px;margin-top:14px;overflow-x:auto}}
+h2{{font-size:18px;margin:0 0 8px}}table{{border-collapse:collapse;width:100%}}
+th,td{{padding:8px;border-bottom:1px solid #e4e6dc;text-align:left;white-space:nowrap}}th{{color:#5b675e;font-weight:400;font-size:14px}}
+.mut{{color:#5b675e}}ul{{margin:6px 0 0;padding-left:1.3em}}
+</style></head><body><div class="wrap">
+<div class="top">{'<a href="../一覧.html">← 全拠点の一覧</a>' if site.get("index_rel") else ""}</div>
+<h1>{name}</h1><div class="date">{now.year}年{now.month}月{now.day}日（{'月火水木金土日'[now.weekday()]}）</div>
+<div class="warn"><b>{status}</b>
+今日の蒸発散量は計算できません。観測所から気温・湿度・風・日射が届くと、次の更新から自動でグラフが表示されます。
+<ul><li>屋外センサーの電池切れや、雪・汚れによる発電不足</li><li>屋外センサーと受信機（コンソール）の無線が切れている</li><li>冬期休業などでセンサーを外している</li></ul>
+<p style="margin:10px 0 0"><a href="{wu}">Weather Underground でこの観測所の状態を見る</a></p></div>
+{hist}
+<div class="mut" style="font-size:13px;margin-top:14px">確認 {now.strftime("%m/%d %H:%M")}</div>
+</div></body></html>"""
+    p = os.path.join(out, "蒸発散量.html")
+    tmp = p + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        fh.write(page)
+    replace_file(tmp, p)
+
+
 def write_index(out, sites):
     """全拠点の今日の値を並べた一覧ページ"""
     import html as H
@@ -617,7 +669,11 @@ def write_index(out, sites):
         st = H.escape(s["station"])
         name = H.escape(s.get("name") or s["station"])
         if not sm:
-            trs += f'<tr><td><b>{name}</b></td><td colspan="6" class="mut">データを取得できていません</td></tr>'
+            try:
+                write_nodata_page(s)
+            except OSError:
+                logging.exception("%s の詳細ページを作れませんでした", s["station"])
+            trs += f'<tr><td><a href="{st}/蒸発散量.html"><b>{name}</b></a></td><td colspan="6" class="mut">{H.escape(s.get("status") or "データを取得できていません")}</td></tr>'
             continue
         trs += (f'<tr><td><a href="{st}/蒸発散量.html"><b>{name}</b></a></td>'
                 f'<td class="b"><div style="width:{sm["et"] / mx * 100:.1f}%"></div></td>'
