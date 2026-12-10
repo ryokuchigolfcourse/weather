@@ -1,0 +1,51 @@
+# 1時間ごとに観測データを取り込み、グラフのページを作って GitHub Pages に公開する
+name: 気象と蒸発散量の更新
+
+on:
+  schedule:
+    - cron: "17 * * * *"   # 毎時17分ごろ（混雑で10〜20分ほど遅れることがあります）
+  workflow_dispatch:        # 「Run workflow」ボタンで手動でも動かせる
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 公開中のページ（過去の記録）を取得
+        run: |
+          git clone --quiet --depth 1 --branch gh-pages \
+            "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" site \
+            || mkdir -p site
+          rm -rf site/.git
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 観測データを取り込んで計算
+        env:
+          WU_API_KEY: ${{ secrets.WU_API_KEY }}
+        run: python wu_et.py --once --web --out site
+
+      - name: ページを公開
+        if: always()
+        run: |
+          cd site
+          [ -n "$(ls -A)" ] || exit 0
+          touch .nojekyll
+          git init --quiet -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit --quiet -m "更新 $(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M')"
+          git push --quiet --force \
+            "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gh-pages
