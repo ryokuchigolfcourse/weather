@@ -1,0 +1,139 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ユニ東武ゴルフクラブ 12/8</title><style>
+:root{--bg:#f4f5ef;--ink:#17221a;--mut:#5b675e;--line:#dfe2d6;--card:#fff;--turf:#1f4d2b;--g2:#2c6a3c;--red:#d0472f;--blue:#2f7fcf;--sky:#8cc4ee;--sun:#e9a21a;--gray:#7c8a80}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.55 "Yu Gothic UI","Meiryo","Hiragino Sans",sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:1200px;margin:0 auto;padding:20px max(3vw,14px) 40px}
+.nav{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px}
+.nav a{color:var(--turf);font-weight:700;text-decoration:none;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.nav a.off{visibility:hidden}
+.top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px;font-size:15px;color:var(--mut)}.top a{color:var(--turf);font-weight:700}
+h1{font-size:26px;margin:0;line-height:1.25;text-align:center;flex:1 1 280px}h1 small{display:block;font-size:17px;font-weight:400;color:var(--mut)}
+.hero{background:var(--turf);color:#fff;border-radius:16px;padding:22px 26px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr);gap:20px;align-items:center}
+.lab{font-size:15px;opacity:.85}.big{font-size:clamp(56px,8vw,88px);font-weight:700;line-height:1.05;white-space:nowrap}
+.big small{font-size:.35em;font-weight:400}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{background:rgba(255,255,255,.1);border-radius:10px;padding:10px 12px}.tile b{display:block;font-size:24px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card.wide{grid-column:1/-1}
+.hd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.hd h2{font-size:18px;margin:0}.hd span{color:var(--mut);font-size:14px;white-space:nowrap}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:4px 0}
+.leg i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.fig{position:relative;height:220px}.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:#17221a;color:#fff;font-size:13px;padding:6px 9px;border-radius:6px;white-space:nowrap;display:none;z-index:2}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th{color:var(--mut);font-weight:400;position:sticky;top:0;background:var(--card)}
+td:first-child,th:first-child{text-align:left}
+.days td.b{width:55%}.days td.b div{height:14px;background:var(--g2);border-radius:3px}.days a{color:var(--turf)}
+.note{font-size:13px;color:var(--mut);margin-top:16px}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head><body><div class="wrap">
+<div class="top"><span></span><a href="../../一覧.html">← 全拠点の一覧</a></div><div class="nav"><a href="2026-12-07.html" class="">← 前の日</a><h1>ユニ東武ゴルフクラブ<small>2026年12月8日（火）</small></h1><a href="../蒸発散量.html" class="">次の日 →</a></div>
+<div class="hero"><div><div class="lab">蒸発散量（1日の合計）　確定</div><div class="big">0.06<small> mm</small></div><div></div></div>
+<div class="tiles" id="tiles"></div></div>
+<div class="grid">
+<div class="card wide"><div class="hd"><h2>蒸発散量（1時間ごと）</h2><span id="s_et"></span></div>
+<div class="leg"><span><i style="background:var(--g2)"></i>1時間の蒸発散量（mm）</span><span><i style="background:var(--blue);height:3px"></i>累計（mm・右目盛）</span></div><div class="fig" id="c_et"></div></div>
+<div class="card"><div class="hd"><h2>気温・露点</h2><span id="s_t"></span></div>
+<div class="leg"><span><i style="background:#f3c3b8"></i>最高〜最低</span><span><i style="background:var(--red);height:3px"></i>気温（°C）</span><span><i style="background:var(--blue);height:3px"></i>露点（°C）</span></div><div class="fig" id="c_t"></div></div>
+<div class="card"><div class="hd"><h2>湿度</h2><span id="s_rh"></span></div>
+<div class="leg"><span><i style="background:var(--sky)"></i>相対湿度（%）</span></div><div class="fig" id="c_rh"></div></div>
+<div class="card"><div class="hd"><h2>風速</h2><span id="s_u"></span></div>
+<div class="leg"><span><i style="background:var(--gray)"></i>平均風速（m/s）</span><span><i style="background:var(--red);height:3px"></i>最大瞬間風速（m/s）</span></div><div class="fig" id="c_u"></div></div>
+<div class="card"><div class="hd"><h2>日射量</h2><span id="s_rs"></span></div>
+<div class="leg"><span><i style="background:var(--sun)"></i>日射量（W/m²）</span></div><div class="fig" id="c_rs"></div></div>
+<div class="card"><div class="hd"><h2>降水量</h2><span id="s_rain"></span></div>
+<div class="leg"><span><i style="background:var(--blue)"></i>1時間の降水量（mm）</span></div><div class="fig" id="c_rain"></div></div>
+<div class="card"><div class="hd"><h2>気圧</h2><span id="s_p"></span></div>
+<div class="leg"><span><i style="background:var(--g2);height:3px"></i>海面気圧（hPa）</span></div><div class="fig" id="c_p"></div></div>
+<div class="card wide"><div class="hd"><h2>1時間ごとの値</h2></div><div class="scroll" style="max-height:520px"><table id="tbl"></table></div></div>
+
+</div>
+<div class="note">ユニ東武ゴルフクラブ ・ 蒸発散量は基準蒸発散量 ETo（FAO-56 ペンマン・モンティース式）・ 日射量は5分ごとの最大値の平均 ・ 更新 12/10 14:14</div>
+</div>
+<script>
+{
+const D={"hours": [{"h": 0, "et": 0.0, "cum": 0.0, "t": -3.0286, "tmax": -2.8, "tmin": -3.2, "td": -4.2429, "rh": 91.2857, "u": 0.0, "gust": 0.0, "wdir": 37.3091, "rs": 0.0, "p": 1023.5864, "rain": 0.0, "n": 7}, {"h": 1, "et": 0.0, "cum": 0.0, "t": -3.275, "tmax": -3.2, "tmin": -3.3, "td": -4.5, "rh": 91.375, "u": 0.0, "gust": 0.3056, "wdir": 93.2653, "rs": 0.0, "p": 1022.7325, "rain": 0.0, "n": 8}, {"h": 2, "et": 0.0, "cum": 0.0, "t": -3.2, "tmax": -3.2, "tmin": -3.2, "td": -4.3, "rh": 92.0, "u": 0.0, "gust": 0.0, "wdir": 101.944, "rs": 0.0, "p": 1022.146, "rain": 0.0, "n": 5}, {"h": 3, "et": 0.0, "cum": 0.0, "t": -3.25, "tmax": -3.2, "tmin": -3.3, "td": -4.35, "rh": 92.0, "u": 0.0, "gust": 0.0, "wdir": 89.6127, "rs": 0.0, "p": 1020.9125, "rain": 0.0, "n": 4}, {"h": 4, "et": 0.0, "cum": 0.0, "t": -3.05, "tmax": -3.0, "tmin": -3.1, "td": -4.15, "rh": 92.0, "u": 0.0, "gust": 0.0, "wdir": 113.6337, "rs": 0.0, "p": 1020.2775, "rain": 0.0, "n": 4}, {"h": 5, "et": 0.0, "cum": 0.0, "t": -3.05, "tmax": -3.0, "tmin": -3.1, "td": -4.15, "rh": 92.0, "u": 0.0, "gust": 0.0, "wdir": 112.7059, "rs": 0.0, "p": 1019.13, "rain": 0.0, "n": 4}, {"h": 6, "et": 0.0, "cum": 0.0, "t": -3.1, "tmax": -3.1, "tmin": -3.1, "td": -4.2, "rh": 92.0, "u": 0.0, "gust": 0.0, "wdir": 69.4799, "rs": 0.1429, "p": 1019.1543, "rain": 0.0, "n": 7}, {"h": 7, "et": 0.0, "cum": 0.0, "t": -2.92, "tmax": -2.7, "tmin": -3.1, "td": -3.98, "rh": 92.2, "u": 0.0, "gust": 0.0, "wdir": 14.018, "rs": 3.44, "p": 1019.232, "rain": 0.0, "n": 5}, {"h": 8, "et": 0.0, "cum": 0.0, "t": -1.9857, "tmax": -1.4, "tmin": -2.6, "td": -3.5714, "rh": 89.0, "u": 0.0, "gust": 0.0, "wdir": 132.1116, "rs": 11.6571, "p": 1019.0586, "rain": 0.0, "n": 7}, {"h": 9, "et": 0.0042, "cum": 0.0042, "t": -1.0, "tmax": -0.9, "tmin": -1.2, "td": -3.2833, "rh": 84.3333, "u": 0.0, "gust": 0.0, "wdir": 202.5252, "rs": 20.2167, "p": 1018.96, "rain": 0.0, "n": 6}, {"h": 10, "et": 0.0096, "cum": 0.0139, "t": -0.275, "tmax": 0.8, "tmin": -1.0, "td": -2.725, "rh": 83.5, "u": 0.0, "gust": 0.0, "wdir": 159.1894, "rs": 29.425, "p": 1018.205, "rain": 0.0, "n": 4}, {"h": 11, "et": 0.0079, "cum": 0.0218, "t": 0.35, "tmax": 0.5, "tmin": 0.3, "td": -2.45, "rh": 81.5, "u": 0.0, "gust": 0.0, "wdir": 167.5058, "rs": 31.325, "p": 1017.95, "rain": 0.0, "n": 4}, {"h": 12, "et": 0.0174, "cum": 0.0392, "t": 1.025, "tmax": 1.5, "tmin": 0.6, "td": -2.5625, "rh": 77.0, "u": 0.0, "gust": 0.0, "wdir": 305.0337, "rs": 37.775, "p": 1017.44, "rain": 0.0, "n": 8}, {"h": 13, "et": 0.006, "cum": 0.0453, "t": 1.25, "tmax": 1.5, "tmin": 1.0, "td": -2.65, "rh": 75.25, "u": 0.0, "gust": 0.0, "wdir": 267.5, "rs": 29.9, "p": 1017.27, "rain": 0.0, "n": 2}, {"h": 14, "et": 0.0099, "cum": 0.0552, "t": 0.5875, "tmax": 1.1, "tmin": 0.0, "td": -2.625, "rh": 79.0, "u": 0.0, "gust": 0.0, "wdir": 320.3313, "rs": 19.625, "p": 1016.9725, "rain": 0.0, "n": 8}, {"h": 15, "et": 0.0, "cum": 0.0552, "t": -0.55, "tmax": -0.5, "tmin": -0.6, "td": -2.95, "rh": 83.5, "u": 0.0, "gust": 0.0, "wdir": 179.0, "rs": 3.85, "p": 1017.27, "rain": 0.0, "n": 2}, {"h": 16, "et": 0.0, "cum": 0.0552, "t": -0.9333, "tmax": -0.7, "tmin": -1.2, "td": -3.2333, "rh": 84.5, "u": 0.0, "gust": 0.0, "wdir": 254.1785, "rs": 0.2, "p": 1017.6667, "rain": 0.0, "n": 6}, {"h": 17, "et": 0.0, "cum": 0.0552, "t": -1.32, "tmax": -1.2, "tmin": -1.5, "td": -3.42, "rh": 85.4, "u": 0.0, "gust": 0.0, "wdir": 95.2384, "rs": 0.0, "p": 1018.222, "rain": 0.0, "n": 5}, {"h": 18, "et": 0.0, "cum": 0.0552, "t": -1.28, "tmax": -1.2, "tmin": -1.3, "td": -3.36, "rh": 86.0, "u": 0.0, "gust": 0.0, "wdir": 281.5811, "rs": 0.0, "p": 1018.726, "rain": 0.0, "n": 5}, {"h": 19, "et": 0.0, "cum": 0.0552, "t": -1.2, "tmax": -1.2, "tmin": -1.2, "td": -3.5, "rh": 84.0, "u": 0.0, "gust": 0.0, "wdir": 51.5, "rs": 0.0, "p": 1019.47, "rain": 0.0, "n": 2}, {"h": 20, "et": 0.0, "cum": 0.0552, "t": -1.6429, "tmax": -1.2, "tmin": -2.1, "td": -4.0143, "rh": 83.8571, "u": 0.0, "gust": 0.0, "wdir": 71.5738, "rs": 0.0, "p": 1019.7857, "rain": 0.0, "n": 7}, {"h": 21, "et": 0.0, "cum": 0.0552, "t": -2.12, "tmax": -2.0, "tmin": -2.2, "td": -4.42, "rh": 84.0, "u": 0.0, "gust": 0.0, "wdir": 155.958, "rs": 0.0, "p": 1020.048, "rain": 0.0, "n": 5}, {"h": 22, "et": 0.0, "cum": 0.0552, "t": -2.3, "tmax": -2.3, "tmin": -2.3, "td": -4.6, "rh": 84.5, "u": 0.0, "gust": 0.0, "wdir": 312.0, "rs": 0.0, "p": 1020.32, "rain": 0.0, "n": 1}, {"h": 23, "et": 0.0, "cum": 0.0552, "t": -2.3444, "tmax": -2.3, "tmin": -2.4, "td": -4.6, "rh": 84.6667, "u": 0.0, "gust": 0.0, "wdir": 151.8694, "rs": 0.0, "p": 1020.49, "rain": 0.0, "n": 9}]};
+const H=D.hours;
+const f=(v,d)=>v==null?'–':v.toFixed(d);
+const vals=k=>H.filter(x=>x&&x[k]!=null).map(x=>x[k]);
+const sum=a=>a.reduce((s,v)=>s+v,0), mx=a=>a.length?Math.max(...a):null, mn=a=>a.length?Math.min(...a):null;
+const at=(a,k,fn)=>{let b=null;for(const x of H)if(x&&x[k]!=null&&(b==null||fn(x[k],b[k])))b=x;return b};
+const set=(id,t)=>{document.getElementById(id).textContent=t};
+{
+const hi=at(H,'tmax',(a,b)=>a>b),lo=at(H,'tmin',(a,b)=>a<b),g=at(H,'gust',(a,b)=>a>b);
+const tiles=[['最高気温',hi?f(hi.tmax,1)+' °C':'–',hi?hi.h+'時台':''],['最低気温',lo?f(lo.tmin,1)+' °C':'–',lo?lo.h+'時台':''],
+ ['降水量',vals('rain').length?f(sum(vals('rain')),1)+' mm':'–',''],['平均湿度',vals('rh').length?f(sum(vals('rh'))/vals('rh').length,0)+' %':'–',''],
+ ['最大瞬間風速',g?f(g.gust,1)+' m/s':'–',g?g.h+'時台':''],['日射の最大',vals('rs').length?f(mx(vals('rs')),0)+' W/m²':'–','1時間平均']];
+const el=document.getElementById('tiles');
+for(const [a,b,c] of tiles){const d=document.createElement('div');d.className='tile';d.innerHTML='<span></span><b></b><span style="font-size:13px;opacity:.8"></span>';
+ d.children[0].textContent=a;d.children[1].textContent=b;d.children[2].textContent=c;el.appendChild(d)}
+const pk=at(H,'et',(a,b)=>a>b);
+set('s_et',pk&&pk.et>0?'最大 '+f(pk.et,3)+' mm（'+pk.h+'時台）':'');
+set('s_t',hi&&lo?'最高 '+f(hi.tmax,1)+'°C ／ 最低 '+f(lo.tmin,1)+'°C':'');
+set('s_rh',vals('rh').length?'最低 '+f(mn(vals('rh')),0)+'% ／ 最高 '+f(mx(vals('rh')),0)+'%':'');
+set('s_u',g?'最大瞬間 '+f(g.gust,1)+' m/s':'');
+set('s_rs',vals('rs').length?'最大 '+f(mx(vals('rs')),0)+' W/m²':'');
+set('s_rain',vals('rain').length?'合計 '+f(sum(vals('rain')),1)+' mm':'');
+set('s_p',vals('p').length?f(mn(vals('p')),1)+' 〜 '+f(mx(vals('p')),1)+' hPa':'');
+}
+const NS='http://www.w3.org/2000/svg';
+function chart(id,o){
+ const box=document.getElementById(id),svg=document.createElementNS(NS,'svg'),tip=document.createElement('div');
+ tip.className='tip';box.append(svg,tip);
+ const dom=(keys,zero,fix)=>{if(fix)return[fix[0],fix[1],(fix[1]-fix[0])/4];let a=[];for(const k of keys)a=a.concat(vals(k));
+  if(!a.length)return[0,1];let lo=Math.min(...a),hi=Math.max(...a);if(zero)lo=Math.min(0,lo);
+  if(o.minSpan&&hi-lo<o.minSpan){const c=zero?lo+o.minSpan/2:(hi+lo)/2;hi=Math.max(hi,c+o.minSpan/2);if(!zero)lo=c-o.minSpan/2}
+  if(hi===lo){hi+=1;if(!zero)lo-=1}const pad=(hi-lo)*.05;return nice(zero&&lo>=0?0:lo-pad,hi+pad)};
+ const nice=(lo,hi)=>{const r=(hi-lo)/4,m=10**Math.floor(Math.log10(r)),st=[1,2,2.5,5,10].map(k=>k*m).find(k=>k>=r);
+  return[Math.floor(lo/st+1e-9)*st,Math.ceil(hi/st-1e-9)*st,st]};
+ const lbl=(v,st)=>{const d=Math.max(0,(String(+st.toPrecision(6)).split('.')[1]||'').length);const t=v.toFixed(d);return /^-0(\.0+)?$/.test(t)?t.slice(1):t};
+ const draw=()=>{
+  const W=box.clientWidth,Hh=box.clientHeight,sm=W<520,pl=46,pr=o.right?46:10,pt=8,pb=24,iw=W-pl-pr,ih=Hh-pt-pb;
+  const L=dom(o.left,o.zero,o.fix),R=o.right?dom([o.right.key],true):null;
+  const X=h=>pl+(h+.5)/24*iw,Y=(v,d)=>pt+ih-(v-d[0])/(d[1]-d[0])*ih,cw=iw/24;
+  let s='';
+  for(let v=L[0];v<=L[1]+L[2]/2;v+=L[2]){const y=Y(v,L);
+   s+=`<line x1="${pl}" x2="${pl+iw}" y1="${y}" y2="${y}" stroke="#000" stroke-opacity=".07"/><text x="${pl-6}" y="${y+4}" text-anchor="end" font-size="11" fill="#5b675e">${lbl(v,L[2])}</text>`}
+  if(R)for(let v=R[0];v<=R[1]+R[2]/2;v+=R[2])s+=`<text x="${pl+iw+6}" y="${Y(v,R)+4}" font-size="11" fill="#2f7fcf">${lbl(v,R[2])}</text>`;
+  for(let h=0;h<24;h+=sm?6:3)s+=`<text x="${pl+h/24*iw}" y="${Hh-6}" text-anchor="middle" font-size="11" fill="#5b675e">${h}時</text>`;
+  s+=`<text x="${pl+iw}" y="${Hh-6}" text-anchor="end" font-size="11" fill="#5b675e">24時</text>`;
+  if(o.range)for(const x of H)if(x&&x.tmax!=null)s+=`<rect x="${X(x.h)-cw*.3}" y="${Y(x.tmax,L)}" width="${cw*.6}" height="${Math.max(1,Y(x.tmin,L)-Y(x.tmax,L))}" fill="#f3c3b8" rx="2"/>`;
+  for(const b of o.bars||[])for(const x of H)if(x&&x[b.key]!=null){const y0=Y(Math.max(L[0],0),L),y=Y(x[b.key],L);
+   s+=`<rect x="${X(x.h)-cw*.36}" y="${Math.min(y,y0)}" width="${cw*.72}" height="${Math.max(x[b.key]>0?1:0,Math.abs(y0-y))}" fill="${b.color}" rx="2"/>`}
+  const line=(k,c,d,w)=>{let p='',up=false;for(let h=0;h<24;h++){const x=H[h];if(x&&x[k]!=null){p+=(up?'L':'M')+X(h).toFixed(1)+','+Y(x[k],d).toFixed(1);up=true}else up=false}
+   return p?`<path d="${p}" fill="none" stroke="${c}" stroke-width="${w||2.5}" stroke-linejoin="round"/>`+H.filter(x=>x&&x[k]!=null).map(x=>`<circle cx="${X(x.h)}" cy="${Y(x[k],d)}" r="2.6" fill="${c}"/>`).join(''):''};
+  for(const l of o.lines||[])s+=line(l.key,l.color,L);
+  if(R)s+=line(o.right.key,'#2f7fcf',R);
+  s+=`<line id="${id}_g" x1="0" x2="0" y1="${pt}" y2="${pt+ih}" stroke="#17221a" stroke-opacity=".35" style="display:none"/>`;
+  svg.innerHTML=s;
+  svg.onmousemove=e=>{const r=svg.getBoundingClientRect(),h=Math.floor((e.clientX-r.left-pl)/iw*24),x=H[h],g=svg.querySelector('line:last-of-type');
+   if(h<0||h>23||!x){tip.style.display='none';g.style.display='none';return}
+   g.setAttribute('x1',X(h));g.setAttribute('x2',X(h));g.style.display='';
+   tip.textContent=h+'時台　'+o.tip(x);tip.style.display='block';
+   const tx=Math.min(Math.max(0,X(h)-tip.offsetWidth/2),W-tip.offsetWidth);tip.style.left=tx+'px';tip.style.top='-6px'};
+  svg.onmouseleave=()=>{tip.style.display='none';const g=svg.querySelector('line:last-of-type');if(g)g.style.display='none'};
+ };
+ const ro=new ResizeObserver(draw);ro.observe(box);
+}
+chart('c_et',{left:['et'],zero:true,minSpan:.02,dec:3,bars:[{key:'et',color:'#2c6a3c'}],right:{key:'cum',dec:1},tip:x=>'蒸発散量 '+f(x.et,3)+' mm ／ 累計 '+f(x.cum,2)+' mm'});
+chart('c_t',{left:['tmax','tmin','td'],minSpan:4,dec:0,range:true,lines:[{key:'td',color:'#2f7fcf'},{key:'t',color:'#d0472f'}],tip:x=>'気温 '+f(x.t,1)+'°C（'+f(x.tmin,1)+'〜'+f(x.tmax,1)+'）露点 '+f(x.td,1)+'°C'});
+chart('c_rh',{left:['rh'],fix:[0,100],bars:[{key:'rh',color:'#8cc4ee'}],tip:x=>'湿度 '+f(x.rh,0)+'%'});
+chart('c_u',{left:['u','gust'],zero:true,minSpan:3,dec:0,bars:[{key:'u',color:'#7c8a80'}],lines:[{key:'gust',color:'#d0472f'}],tip:x=>'平均 '+f(x.u,1)+' m/s ／ 最大瞬間 '+f(x.gust,1)+' m/s'});
+chart('c_rs',{left:['rs'],zero:true,minSpan:100,bars:[{key:'rs',color:'#e9a21a'}],tip:x=>'日射量 '+f(x.rs,0)+' W/m²'});
+chart('c_rain',{left:['rain'],zero:true,minSpan:1,dec:1,bars:[{key:'rain',color:'#2f7fcf'}],tip:x=>'降水量 '+f(x.rain,1)+' mm'});
+chart('c_p',{left:['p'],minSpan:4,dec:0,lines:[{key:'p',color:'#2c6a3c'}],tip:x=>'気圧 '+f(x.p,1)+' hPa'});
+{
+const DIRS=['北','北北東','北東','東北東','東','東南東','南東','南南東','南','南南西','南西','西南西','西','西北西','北西','北北西'];
+const cols=[['時刻',x=>x.h+'時台'],['蒸発散量 mm',x=>f(x.et,3)],['累計 mm',x=>f(x.cum,2)],['気温 °C',x=>f(x.t,1)],['最高',x=>f(x.tmax,1)],['最低',x=>f(x.tmin,1)],
+ ['露点 °C',x=>f(x.td,1)],['湿度 %',x=>f(x.rh,0)],['風速 m/s',x=>f(x.u,1)],['瞬間 m/s',x=>f(x.gust,1)],['風向',x=>x.wdir==null?'–':DIRS[Math.floor((x.wdir+11.25)/22.5)%16]],
+ ['日射 W/m²',x=>f(x.rs,0)],['降水 mm',x=>f(x.rain,1)],['気圧 hPa',x=>f(x.p,1)]];
+const t=document.getElementById('tbl'),hr=t.insertRow();
+for(const [n] of cols){const th=document.createElement('th');th.textContent=n;hr.appendChild(th)}
+for(const x of H){if(!x)continue;const r=t.insertRow();for(const [,fn] of cols)r.insertCell().textContent=fn(x)}
+}
+}
+</script></body></html>
